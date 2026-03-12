@@ -73,6 +73,7 @@
             <button id="loadBtn">Load Code</button>
             <input type="text" id="saveUrl" placeholder="Enter URL to save code">
             <button id="saveBtn">Save Code</button>
+            <button id="runBtn">Run Code</button>
         </div>
         <div id="monaco-editor"></div>
         <div id="response-container">
@@ -83,13 +84,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.33.0/min/vs/loader.js"></script>
     <script>
         require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.33.0/min/vs' }});
-        window.MonacoEnvironment = { getWorkerUrl: () => proxy };
         let proxy = URL.createObjectURL(new Blob([`
             self.MonacoEnvironment = {
                 baseUrl: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.33.0/min/'
             };
             importScripts('https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.33.0/min/vs/base/worker/workerMain.js');
         `], { type: 'text/javascript' }));
+        window.MonacoEnvironment = { getWorkerUrl: () => proxy };
 
         let editor;
 
@@ -145,6 +146,18 @@
 
                 const data = await response.json();
                 showResponse(data);
+            } catch (error) {
+                showResponse({ error: error.message });
+            }
+        });
+
+        // Run code
+        document.getElementById('runBtn').addEventListener('click', () => {
+            try {
+                const code = editor.getValue();
+                const fn = new Function(code);
+                const result = fn();
+                showResponse({ result: result });
             } catch (error) {
                 showResponse({ error: error.message });
             }
